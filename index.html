@@ -217,7 +217,7 @@ nav button.on::before{content:"";position:absolute;top:-5px;left:30%;right:30%;h
 <script>
 {
 const SB_URL='https://naiekjyztjvszhasqldb.supabase.co', SB_KEY='sb_publishable_Wk6Do-JPyn3970tzj-6mfA_9qx-p6iV';
-const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:!window.Capacitor?.isNativePlatform?.()}});
 const NATIVE=!!window.Capacitor?.isNativePlatform?.();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -308,15 +308,27 @@ const IC={home:'<path d="M4 21V5l8-3 8 3v16M9 21v-5h6v5M9 8h.01M15 8h.01M9 12h.0
 const ic=(k,s=22)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 
 /* vistas */
+const WEB_URL='https://kerencecibely-ops.github.io/ba3-pide/';
+const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 function vAuth(){
+  if(S.authTab==='nueva')return `<div class="auth page"><div class="board"><div class="sign">TORRE BA3</div><div class="who"><h1>Elige una contraseña nueva</h1></div></div>
+  <div class="box"><form id="newPassForm"><label for="nP">Contraseña nueva</label><input id="nP" type="password" autocomplete="new-password" required minlength="6" placeholder="Mínimo 6 caracteres">
+  <div class="btns"><button class="btn" type="submit" ${S.busy?'disabled':''}>Guardar contraseña</button></div></form></div></div>`;
+  if(S.authTab==='olvido')return `<div class="auth page"><div class="board"><div class="sign">TORRE BA3</div><div class="who"><h1>Recupera tu cuenta</h1></div></div>
+  <div class="box"><form id="forgotForm"><label for="fE">Tu correo</label><input id="fE" type="email" autocomplete="email" required placeholder="tucorreo@gmail.com" value="${esc(S.lastEmail||'')}">
+  <p class="mut sm">Te enviamos un enlace para elegir una contraseña nueva.</p>
+  <div class="btns"><button class="btn" type="submit" ${S.busy?'disabled':''}>Enviar enlace</button></div></form>
+  <div class="btns"><button class="link" data-act="authTab" data-v="entrar">Volver a entrar</button></div></div></div>`;
   const r=S.authTab==='registro';
   return `<div class="auth page"><div class="board"><div class="sign">TORRE BA3</div><div class="who"><h1>Lo que venden tus vecinos, en tu puerta.</h1></div></div>
   <div class="box"><div class="seg2"><button data-act="authTab" data-v="entrar" class="${r?'':'on'}">Entrar</button><button data-act="authTab" data-v="registro" class="${r?'on':''}">Crear cuenta</button></div>
   <form id="authForm">${r?`<label for="aN">Tu nombre</label><input id="aN" autocomplete="given-name" required placeholder="Ana">
   <label for="aA">Apartamento</label><input id="aA" required placeholder="8C" autocapitalize="characters">`:''}
-  <label for="aT">Teléfono</label><input id="aT" inputmode="numeric" autocomplete="tel" required placeholder="8 dígitos">
+  <label for="aE">Correo</label><input id="aE" type="${r?'email':'text'}" inputmode="email" autocomplete="email" autocapitalize="off" required placeholder="tucorreo@gmail.com" value="${esc(S.lastEmail||'')}">
+  ${r?`<label for="aT">Teléfono (WhatsApp)</label><input id="aT" inputmode="numeric" autocomplete="tel" placeholder="8 dígitos (opcional)">`:''}
   <label for="aP">Contraseña</label><input id="aP" type="password" autocomplete="${r?'new-password':'current-password'}" required minlength="6" placeholder="Mínimo 6 caracteres">
   <div class="btns"><button class="btn" type="submit" ${S.busy?'disabled':''}>${r?'Crear mi cuenta':'Entrar'}</button></div></form>
+  ${r?'':'<div class="btns"><button class="link" data-act="authTab" data-v="olvido">¿Olvidaste tu contraseña?</button></div>'}
   <p class="mut sm" style="margin-bottom:0">Solo para quienes viven en la torre.</p></div></div>`;
 }
 function nextLift(){let best=null;S.negocios.filter(n=>n.aprobado&&n.activo).forEach(n=>slotsOf(n.id).forEach(s=>{if(!best||s.mins<best.mins)best={...s,n}}));return best}
@@ -388,7 +400,7 @@ function vOrders(){
 function vProfile(){
   const b=myBiz(),cur=document.documentElement.dataset.theme;
   return `<main><h1>Mi cuenta</h1>
-  <div class="box row" style="margin-top:16px"><span class="plate lg">${esc(S.me.apto)}</span><div class="sp"><h3>${esc(S.me.nombre)}</h3><div class="mut sm">Tel. ${esc(S.me.telefono||'')}${S.me.rol==='admin'?'. Administras la torre':''}</div></div><button class="btn ghost sm" data-act="editMe">Editar</button></div>
+  <div class="box row" style="margin-top:16px"><span class="plate lg">${esc(S.me.apto)}</span><div class="sp"><h3>${esc(S.me.nombre)}</h3><div class="mut sm">${esc(S.email||'')}${S.me.telefono?'<br>Tel. '+esc(S.me.telefono):''}${S.me.rol==='admin'?'<br>Administras la torre':''}</div></div><button class="btn ghost sm" data-act="editMe">Editar</button></div>
   <div class="sec"><h2>Tema</h2></div><div class="themes">${TEMAS.map(([k,l,c1,c2])=>`<button class="th ${cur===k?'on':''}" data-act="theme" data-v="${k}" aria-pressed="${cur===k}"><i style="background:linear-gradient(90deg,${c1} 70%,${c2} 0)"></i><span>${l}</span></button>`).join('')}</div>
   ${b?`<div class="box" style="margin-top:20px"><h3>${esc(b.nombre)}</h3><p class="mut" style="margin:6px 0 0">${b.aprobado?(b.activo?'Tu negocio aparece en el directorio.':'La administración pausó tu negocio.'):'La administración está revisando tu solicitud. Mientras, ya puedes cargar tu menú y horarios.'}</p><div class="btns"><button class="btn sm" data-act="tab" data-v="negocio">Abrir mi negocio</button></div></div>`
   :`<div class="box" style="margin-top:20px"><h3>Vende en la torre</h3><p class="mut" style="margin:6px 0 0">Comida, postres, abarrotes o servicios. La administración revisa y activa tu negocio.</p><div class="btns"><button class="btn sm" data-act="sellForm">Quiero vender</button></div></div>`}
@@ -464,7 +476,7 @@ function vModal(){
    <div class="btns">${m.id?`<button class="btn ghost sm" data-act="delTurno" data-v="${m.id}">Eliminar</button>`:''}<button class="btn" style="flex:1;width:auto" data-act="saveTurno">Guardar horario</button></div>`}
   if(m.t==='sell')h=`<h2>Quiero vender</h2><p class="mut">La administración revisa tu solicitud. Mientras, puedes ir armando tu menú.</p>${bizFields()}<div class="btns"><button class="btn" data-act="sendSell">Enviar solicitud</button></div>`;
   if(m.t==='promo'||m.t==='aviso')h=`<h2>${m.t==='promo'?'Publicar promo':'Publicar aviso'}</h2><label for="vT">Título</label><input id="vT" maxlength="50" placeholder="${m.t==='promo'?'2×1 en brownies hoy':'Corte de agua el jueves'}"><label for="vX">Detalle</label><input id="vX" maxlength="120" placeholder="Opcional"><label for="vV">Mostrar durante</label><select id="vV"><option value="1">1 día</option><option value="3">3 días</option><option value="7" selected>1 semana</option><option value="0">Hasta que lo quite</option></select><div class="btns"><button class="btn" data-act="saveAviso" data-v="${m.t}">${m.t==='promo'?'Publicar promo':'Publicar aviso'}</button></div>`;
-  if(m.t==='me')h=`<h2>Mis datos</h2><label for="mN">Nombre</label><input id="mN" value="${esc(S.me.nombre)}"><label for="mA">Apartamento</label><input id="mA" value="${esc(S.me.apto)}"><div class="btns"><button class="btn" data-act="saveMe">Guardar datos</button></div>`;
+  if(m.t==='me')h=`<h2>Mis datos</h2><label for="mN">Nombre</label><input id="mN" value="${esc(S.me.nombre)}"><label for="mA">Apartamento</label><input id="mA" value="${esc(S.me.apto)}"><label for="mT">Teléfono (WhatsApp)</label><input id="mT" inputmode="numeric" value="${esc(S.me.telefono||'')}" placeholder="8 dígitos"><div class="btns"><button class="btn" data-act="saveMe">Guardar datos</button></div>`;
   if(m.t==='com')h=`<h2>Tu comisión</h2><label for="cP">Porcentaje sobre las ventas</label><input id="cP" type="number" min="0" max="50" value="${ls.get('ba3com',5)}"><div class="btns"><button class="btn" data-act="saveCom">Guardar porcentaje</button></div>`;
   if(m.t==='user'){const u=S.users.find(x=>x.id===m.id);h=`<div class="row"><span class="plate lg">${esc(u.apto)}</span><h2 class="sp">${esc(u.nombre)}</h2></div>
    <label for="uN">Nombre</label><input id="uN" value="${esc(u.nombre)}"><label for="uA">Apartamento</label><input id="uA" value="${esc(u.apto)}">
@@ -558,7 +570,7 @@ async function act(a,d,el){
   case 'approve':{const {error}=await sb.from('negocios').update({aprobado:true}).eq('id',d.v);if(error)return err(error);await reloadCatalog();toast('Negocio aprobado');break}
   case 'rejectBiz':{if(!el.dataset.sure){el.dataset.sure=1;el.textContent='¿Rechazar?';return}const {error}=await sb.from('negocios').delete().eq('id',d.v);if(error)return err(error);await reloadCatalog();toast('Solicitud rechazada');break}
   case 'bizAct':{const n=neg(d.v);const {error}=await sb.from('negocios').update({activo:!n.activo}).eq('id',n.id);if(error)return err(error);n.activo=!n.activo;break}
-  case 'saveMe':{const nombre=val('mN'),apto=val('mA').toUpperCase();if(!nombre||!apto)return toast('Escribe tu nombre y apartamento');const {error}=await sb.from('profiles').update({nombre,apto}).eq('id',S.me.id);if(error)return err(error);Object.assign(S.me,{nombre,apto});S.modal=null;toast('Datos guardados');break}
+  case 'saveMe':{const nombre=val('mN'),apto=val('mA').toUpperCase(),telefono=val('mT').replace(/\D/g,'')||null;if(!nombre||!apto)return toast('Escribe tu nombre y apartamento');if(telefono&&telefono.length!==8)return toast('El teléfono debe tener 8 dígitos');const {error}=await sb.from('profiles').update({nombre,apto,telefono}).eq('id',S.me.id);if(error)return err(error);Object.assign(S.me,{nombre,apto,telefono});S.modal=null;toast('Datos guardados');break}
   case 'saveCom':ls.set('ba3com',Math.max(0,Math.min(50,Number(val('cP'))||0)));S.modal=null;break;
   case 'notif':toast((await askNotif())?'Avisos activados en este dispositivo':'Tu dispositivo no dio permiso para avisos');return;
   case 'logout':await sb.auth.signOut();S.me=null;S.tab='inicio';S.view=null;if(chan)sb.removeChannel(chan);break;
@@ -573,22 +585,35 @@ document.addEventListener('change',e=>{
   if(e.target.id==='pago')S.pago=e.target.value;if(e.target.id==='nota')S.nota=e.target.value;
 });
 document.addEventListener('submit',async e=>{
-  if(e.target.id!=='authForm')return;e.preventDefault();
-  const tel=val('aT').replace(/\D/g,''),pass=$('aP').value;if(tel.length<8)return toast('Escribe tu teléfono de 8 dígitos');
-  const email=tel+'@ba3pide.app';S.busy=true;render();
-  try{if(S.authTab==='registro'){const nombre=val('aN'),apto=val('aA').toUpperCase();if(!nombre||!apto)throw new Error('Escribe tu nombre y apartamento');
-      const {error}=await sb.auth.signUp({email,password:pass,options:{data:{nombre,apto,telefono:tel}}});if(error)throw new Error(/registered/i.test(error.message)?'Ese teléfono ya tiene cuenta. Entra con él.':error.message);
-      const s=await sb.auth.getSession();if(!s.data.session){const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error)throw r.error}}
-    else{const {error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw new Error(/Invalid/i.test(error.message)?'El teléfono o la contraseña no coinciden':error.message)}
+  const id=e.target.id;if(!['authForm','forgotForm','newPassForm'].includes(id))return;e.preventDefault();
+  S.busy=true;
+  try{
+    if(id==='forgotForm'){const email=val('fE').toLowerCase();if(!emailOk(email))throw new Error('Escribe un correo válido');S.lastEmail=email;render();
+      const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:WEB_URL});if(error)throw error;
+      S.busy=false;S.authTab='entrar';render();toast('Listo. Revisa tu correo y abre el enlace para cambiar tu contraseña.');return}
+    if(id==='newPassForm'){const p=$('nP').value;if(p.length<6)throw new Error('La contraseña necesita al menos 6 caracteres');render();
+      const {error}=await sb.auth.updateUser({password:p});if(error)throw error;S.busy=false;S.recovery=false;S.authTab='entrar';history.replaceState(null,'',location.pathname);toast('Contraseña actualizada');await boot();return}
+    let email=val('aE').toLowerCase();const pass=$('aP').value;
+    if(S.authTab!=='registro'&&/^\d{8}$/.test(email.replace(/\D/g,''))&&!email.includes('@'))email=email.replace(/\D/g,'')+'@ba3pide.app';
+    if(!emailOk(email))throw new Error('Escribe un correo válido');S.lastEmail=email;render();
+    if(S.authTab==='registro'){const nombre=val('aN'),apto=val('aA').toUpperCase(),tel=val('aT').replace(/\D/g,'');if(!nombre||!apto)throw new Error('Escribe tu nombre y apartamento');
+      if(tel&&tel.length!==8)throw new Error('El teléfono debe tener 8 dígitos');
+      const {data,error}=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:WEB_URL,data:{nombre,apto,telefono:tel||null}}});
+      if(error)throw new Error(/registered|already/i.test(error.message)?'Ese correo ya tiene cuenta. Entra con él o recupera tu contraseña.':/password/i.test(error.message)?'La contraseña necesita al menos 6 caracteres':error.message);
+      if(!data.session){S.busy=false;S.authTab='entrar';render();toast('Te enviamos un correo para confirmar tu cuenta. Ábrelo y luego entra.');return}}
+    else{const {error}=await sb.auth.signInWithPassword({email,password:pass});
+      if(error)throw new Error(/confirm/i.test(error.message)?'Primero confirma tu correo con el enlace que te enviamos':/Invalid/i.test(error.message)?'El correo o la contraseña no coinciden':error.message)}
     S.busy=false;await boot()}catch(x){S.busy=false;render();err(x)}
 });
+sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){S.recovery=true;S.me=null;S.authTab='nueva';render()}});
 async function boot(){
+  if(S.recovery||/type=recovery/.test(location.hash)){S.recovery=true;S.authTab='nueva';render();return}
   const {data:{session}}=await sb.auth.getSession();
   if(!session){S.me=null;render();return}
   let {data:me}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
   if(!me){await new Promise(r=>setTimeout(r,800));({data:me}=await sb.from('profiles').select('*').eq('id',session.user.id).single())}
   if(!me){toast('No encontramos tu perfil. Vuelve a entrar.');await sb.auth.signOut();render();return}
-  S.me=me;$('app').innerHTML='<div class="spin"></div>';
+  S.me=me;S.email=/@ba3pide\.app$/.test(session.user.email)?'':session.user.email;$('app').innerHTML='<div class="spin"></div>';
   try{await loadAll()}catch(e){err(e)}
   render();realtime();if(NATIVE)askNotif();
 }
