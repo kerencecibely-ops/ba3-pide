@@ -1,0 +1,30 @@
+{
+  "name": "BA3 Pide",
+  "short_name": "BA3 Pide",
+  "description": "Pide lo que venden tus vecinos de Torre BA3 y recíbelo en tu puerta.",
+  "lang": "es-GT",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e6e8e3",
+  "theme_color": "#23423a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
