@@ -183,6 +183,9 @@ nav button.on::before{content:"";position:absolute;top:-5px;left:30%;right:30%;h
 @keyframes sp{to{transform:rotate(360deg)}}
 .auth .board{padding-bottom:80px}
 .auth .box{margin:-56px 18px 24px;position:relative}
+.gbtn{background:var(--surf)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;box-shadow:none!important}
+.gbtn svg{flex:none}
+.or{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--mut);font-size:13px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .seg2{display:flex;border:1.5px solid var(--line);border-radius:var(--r-btn);padding:3px}
 .seg2 button{flex:1;border:0;background:none;border-radius:var(--r-btn);padding:10px;font-weight:700;min-height:44px;color:var(--mut)}
 .seg2 button.on{background:var(--board);color:var(--bink)}
@@ -217,7 +220,7 @@ nav button.on::before{content:"";position:absolute;top:-5px;left:30%;right:30%;h
 <script>
 {
 const SB_URL='https://naiekjyztjvszhasqldb.supabase.co', SB_KEY='sb_publishable_Wk6Do-JPyn3970tzj-6mfA_9qx-p6iV';
-const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:!window.Capacitor?.isNativePlatform?.()}});
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:!window.Capacitor?.isNativePlatform?.(),flowType:window.Capacitor?.isNativePlatform?.()?'pkce':'implicit'}});
 const NATIVE=!!window.Capacitor?.isNativePlatform?.();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -309,6 +312,9 @@ const ic=(k,s=22)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="no
 
 /* vistas */
 const WEB_URL='https://kerencecibely-ops.github.io/ba3-pide/';
+const GICON='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const APP_SCHEME='com.si.ba3pide://login-callback';
+const needsProfile=m=>!m||!m.nombre||m.nombre==='Vecino'||!m.apto||m.apto==='?'||!/^\d{8}$/.test(m.telefono||'');
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 function vAuth(){
   if(S.authTab==='nueva')return `<div class="auth page"><div class="board"><div class="sign">TORRE BA3</div><div class="who"><h1>Elige una contraseña nueva</h1></div></div>
@@ -321,11 +327,13 @@ function vAuth(){
   <div class="btns"><button class="link" data-act="authTab" data-v="entrar">Volver a entrar</button></div></div></div>`;
   const r=S.authTab==='registro';
   return `<div class="auth page"><div class="board"><div class="sign">TORRE BA3</div><div class="who"><h1>Lo que venden tus vecinos, en tu puerta.</h1></div></div>
-  <div class="box"><div class="seg2"><button data-act="authTab" data-v="entrar" class="${r?'':'on'}">Entrar</button><button data-act="authTab" data-v="registro" class="${r?'on':''}">Crear cuenta</button></div>
+  <div class="box"><button class="btn gbtn" data-act="google" ${S.busy?'disabled':''}>${GICON}Continuar con Google</button>
+  <div class="or"><span>o con tu correo</span></div>
+  <div class="seg2"><button data-act="authTab" data-v="entrar" class="${r?'':'on'}">Entrar</button><button data-act="authTab" data-v="registro" class="${r?'on':''}">Crear cuenta</button></div>
   <form id="authForm">${r?`<label for="aN">Tu nombre</label><input id="aN" autocomplete="given-name" required placeholder="Ana">
   <label for="aA">Apartamento</label><input id="aA" required placeholder="8C" autocapitalize="characters">`:''}
   <label for="aE">Correo</label><input id="aE" type="${r?'email':'text'}" inputmode="email" autocomplete="email" autocapitalize="off" required placeholder="tucorreo@gmail.com" value="${esc(S.lastEmail||'')}">
-  ${r?`<label for="aT">Teléfono (WhatsApp)</label><input id="aT" inputmode="numeric" autocomplete="tel" placeholder="8 dígitos (opcional)">`:''}
+  ${r?`<label for="aT">Teléfono (WhatsApp)</label><input id="aT" inputmode="numeric" autocomplete="tel" required placeholder="8 dígitos">`:''}
   <label for="aP">Contraseña</label><input id="aP" type="password" autocomplete="${r?'new-password':'current-password'}" required minlength="6" placeholder="Mínimo 6 caracteres">
   <div class="btns"><button class="btn" type="submit" ${S.busy?'disabled':''}>${r?'Crear mi cuenta':'Entrar'}</button></div></form>
   ${r?'':'<div class="btns"><button class="link" data-act="authTab" data-v="olvido">¿Olvidaste tu contraseña?</button></div>'}
@@ -493,9 +501,18 @@ function nav(){
   it.push(['cuenta','Cuenta','user']);
   return `<nav aria-label="Secciones">${it.map(([k,l,i,n])=>`<button data-act="tab" data-v="${k}" class="${S.tab===k&&!S.view?'on':''}" ${S.tab===k&&!S.view?'aria-current="page"':''}>${ic(i)}${l}${n?`<span class="badge">${n}</span>`:''}</button>`).join('')}</nav>`;
 }
+function vCompletar(){
+  return `<div class="auth page"><div class="board"><div class="sign">TORRE BA3</div><div class="who"><h1>Un último paso</h1></div><p style="margin:8px 0 0;opacity:.9">Así tus vecinos saben a qué puerta llevar tu pedido.</p></div>
+  <div class="box"><form id="profileForm"><label for="cN">Tu nombre</label><input id="cN" required autocomplete="name" value="${esc(S.me.nombre&&S.me.nombre!=='Vecino'?S.me.nombre:'')}" placeholder="Ana">
+  <label for="cA">Apartamento</label><input id="cA" required autocapitalize="characters" value="${esc(S.me.apto&&S.me.apto!=='?'?S.me.apto:'')}" placeholder="8C">
+  <label for="cT">Teléfono (WhatsApp)</label><input id="cT" required inputmode="numeric" autocomplete="tel" value="${esc(S.me.telefono||'')}" placeholder="8 dígitos">
+  <div class="btns"><button class="btn" type="submit" ${S.busy?'disabled':''}>Guardar y entrar</button></div></form>
+  <div class="btns"><button class="link" data-act="logout">Usar otra cuenta</button></div></div></div>`;
+}
 function render(){
   const a=$('app');
   if(!S.me){a.innerHTML=vAuth();return}
+  if(needsProfile(S.me)){a.innerHTML=vCompletar();return}
   let html=S.view?.t==='neg'?vNeg(S.view.id):({inicio:vHome,carrito:vCart,pedidos:vOrders,negocio:vBiz,admin:vAdmin,cuenta:vProfile}[S.tab]||vHome)();
   const c=cartCount();
   if(c&&S.tab!=='carrito')html+=`<button class="cartbar" data-act="tab" data-v="carrito"><span class="call">${c}</span><span class="sp" style="text-align:left">Ver carrito</span><span class="num">${Q(cartTotal())}</span></button>`;
@@ -518,6 +535,10 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 async function act(a,d,el){
   switch(a){
   case 'authTab':S.authTab=d.v;break;
+  case 'google':{S.busy=true;render();
+    try{if(NATIVE){const {data,error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:APP_SCHEME,skipBrowserRedirect:true}});if(error)throw error;await window.Capacitor.Plugins.Browser.open({url:data.url})}
+      else{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:WEB_URL}});if(error)throw error;return}}
+    catch(e){err(e)}S.busy=false;break}
   case 'tab':S.tab=d.v;S.view=null;S.modal=null;scrollTo(0,0);if(d.v==='carrito'){render();await loadCupos(Object.keys(S.cart))}if(d.v==='admin'&&S.adminTab==='vecinos')await loadUsers();break;
   case 'open':S.view={t:'neg',id:d.v};scrollTo(0,0);render();await loadCupos([d.v]);break;
   case 'back':S.view=null;break;
@@ -597,7 +618,7 @@ document.addEventListener('submit',async e=>{
     if(S.authTab!=='registro'&&/^\d{8}$/.test(email.replace(/\D/g,''))&&!email.includes('@'))email=email.replace(/\D/g,'')+'@ba3pide.app';
     if(!emailOk(email))throw new Error('Escribe un correo válido');S.lastEmail=email;render();
     if(S.authTab==='registro'){const nombre=val('aN'),apto=val('aA').toUpperCase(),tel=val('aT').replace(/\D/g,'');if(!nombre||!apto)throw new Error('Escribe tu nombre y apartamento');
-      if(tel&&tel.length!==8)throw new Error('El teléfono debe tener 8 dígitos');
+      if(tel.length!==8)throw new Error('Escribe tu teléfono de 8 dígitos');
       const {data,error}=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:WEB_URL,data:{nombre,apto,telefono:tel||null}}});
       if(error)throw new Error(/registered|already/i.test(error.message)?'Ese correo ya tiene cuenta. Entra con él o recupera tu contraseña.':/password/i.test(error.message)?'La contraseña necesita al menos 6 caracteres':error.message);
       if(!data.session){S.busy=false;S.authTab='entrar';render();toast('Te enviamos un correo para confirmar tu cuenta. Ábrelo y luego entra.');return}}
@@ -606,6 +627,18 @@ document.addEventListener('submit',async e=>{
     S.busy=false;await boot()}catch(x){S.busy=false;render();err(x)}
 });
 sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){S.recovery=true;S.me=null;S.authTab='nueva';render()}});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='profileForm')return;e.preventDefault();
+  const nombre=val('cN'),apto=val('cA').toUpperCase().replace(/\s/g,''),telefono=val('cT').replace(/\D/g,'');
+  if(!nombre)return toast('Escribe tu nombre');if(!/^\d{1,2}[A-Z]{1,2}$/.test(apto))return toast('Escribe tu apartamento, por ejemplo 8C');if(telefono.length!==8)return toast('Escribe tu teléfono de 8 dígitos');
+  S.busy=true;render();const {error}=await sb.from('profiles').update({nombre,apto,telefono}).eq('id',S.me.id);S.busy=false;
+  if(error){render();return err(error)}Object.assign(S.me,{nombre,apto,telefono});$('app').innerHTML='<div class="spin"></div>';try{await loadAll()}catch(x){}render();realtime();toast('Bienvenido a BA3 Pide');
+});
+try{window.Capacitor?.Plugins?.App?.addListener('appUrlOpen',async({url})=>{
+  if(!url||!url.startsWith(APP_SCHEME))return;
+  try{const u=new URL(url),code=u.searchParams.get('code');if(code){const {error}=await sb.auth.exchangeCodeForSession(code);if(error)throw error}
+    try{await window.Capacitor.Plugins.Browser.close()}catch(x){}S.busy=false;await boot()}catch(x){S.busy=false;render();err(x)}
+})}catch(e){}
 async function boot(){
   if(S.recovery||/type=recovery/.test(location.hash)){S.recovery=true;S.authTab='nueva';render();return}
   const {data:{session}}=await sb.auth.getSession();
@@ -613,7 +646,9 @@ async function boot(){
   let {data:me}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
   if(!me){await new Promise(r=>setTimeout(r,800));({data:me}=await sb.from('profiles').select('*').eq('id',session.user.id).single())}
   if(!me){toast('No encontramos tu perfil. Vuelve a entrar.');await sb.auth.signOut();render();return}
-  S.me=me;S.email=/@ba3pide\.app$/.test(session.user.email)?'':session.user.email;$('app').innerHTML='<div class="spin"></div>';
+  S.me=me;S.email=/@ba3pide\.app$/.test(session.user.email)?'':session.user.email;
+  if(needsProfile(me)){render();return}
+  $('app').innerHTML='<div class="spin"></div>';
   try{await loadAll()}catch(e){err(e)}
   render();realtime();if(NATIVE)askNotif();
 }
