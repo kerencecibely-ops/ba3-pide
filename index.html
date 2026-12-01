@@ -356,7 +356,7 @@ const prod=id=>S.productos.find(p=>p.id===id);
 const myBiz=()=>S.me&&S.negocios.find(n=>n.owner===S.me.id);
 const cartCount=()=>Object.values(S.cart).reduce((a,o)=>a+Object.values(o).reduce((x,y)=>x+y,0),0);
 const cartTotal=()=>Object.values(S.cart).reduce((a,o)=>a+Object.entries(o).reduce((x,[pid,q])=>x+(prod(pid)?.precio||0)*q,0),0);
-const floorOf=a=>{const m=String(a).match(/^(\d+)\s*([A-Z]*)/i);return m?[+m[1],m[2]]:[999,String(a)]};
+const floorOf=a=>{a=String(a).trim();let m=a.match(/^(\d{1,2})(\d{2})$/);if(m)return [+m[1],m[2]];m=a.match(/^(\d+)\s*([A-Z]*)/i);return m?[+m[1],m[2]]:[999,a]};
 const byApto=(a,b)=>{const x=floorOf(a.apto),y=floorOf(b.apto);return x[0]-y[0]||String(x[1]).localeCompare(y[1])};
 
 /* notificaciones: nativas en Android, del service worker en web (iPhone las muestra si la app está instalada) */
@@ -430,7 +430,7 @@ function vAuth(){
   <div class="or"><span>o con tu correo</span></div>
   <div class="seg2"><button data-act="authTab" data-v="entrar" class="${r?'':'on'}">Entrar</button><button data-act="authTab" data-v="registro" class="${r?'on':''}">Crear cuenta</button></div>
   <form id="authForm">${r?`<label for="aN">Tu nombre</label><input id="aN" autocomplete="given-name" required placeholder="Ana">
-  <label for="aA">Apartamento</label><input id="aA" required placeholder="8C" autocapitalize="characters">`:''}
+  <label for="aA">Apartamento</label><input id="aA" required placeholder="507" inputmode="numeric" maxlength="4">`:''}
   <label for="aE">Correo</label><input id="aE" type="${r?'email':'text'}" inputmode="email" autocomplete="email" autocapitalize="off" required placeholder="tucorreo@gmail.com" value="${esc(S.lastEmail||'')}">
   ${r?`<label for="aT">Teléfono (WhatsApp)</label><input id="aT" inputmode="numeric" autocomplete="tel" required placeholder="8 dígitos">`:''}
   <label for="aP">Contraseña</label><input id="aP" type="password" autocomplete="${r?'new-password':'current-password'}" required minlength="6" placeholder="Mínimo 6 caracteres">
@@ -586,8 +586,8 @@ function vBiz(){
 }
 function bizFields(b={}){
   return `<label>Foto de portada</label><div class="photo" id="phBox">${b.foto_url?`<img src="${esc(b.foto_url)}" alt="">`:`<span>${ic('cam',28)}<br>Toca para elegir una foto</span>`}<input type="file" accept="image/*" id="fFoto" aria-label="Elegir foto"></div>
-  <label for="fNom">Nombre del negocio</label><input id="fNom" value="${esc(b.nombre||'')}" placeholder="Licuados del 5E" maxlength="40">
-  <label for="fApto">Apartamento</label><input id="fApto" value="${esc(b.apto||S.me.apto)}" maxlength="6">
+  <label for="fNom">Nombre del negocio</label><input id="fNom" value="${esc(b.nombre||'')}" placeholder="Licuados del 502" maxlength="40">
+  <label for="fApto">Apartamento</label><input id="fApto" value="${esc(b.apto||S.me.apto)}" maxlength="4" inputmode="numeric">
   <label for="fRub">¿Qué vendes?</label><input id="fRub" value="${esc(b.rubro||'')}" placeholder="Postres, comida, abarrotes…" maxlength="30">
   <label for="fDesc">Descripción</label><textarea id="fDesc" maxlength="200" placeholder="Cuéntales a tus vecinos qué hace especial lo tuyo">${esc(b.descripcion||'')}</textarea>`;
 }
@@ -597,7 +597,7 @@ function vAdmin(){
   const tabs=[['solicitudes','Solicitudes'+(pend.length?' ('+pend.length+')':'')],['vecinos','Vecinos'],['negocios','Negocios'],['avisos','Avisos'],['anuncios','Anuncios'],['numeros','Números']];let body='';
   if(S.adminTab==='solicitudes')body=pend.length?pend.map(n=>`<div class="ticket"><div class="row"><span class="plate">${esc(n.apto)}</span><div class="sp"><b>${esc(n.nombre)}</b><div class="mut sm">${esc(n.rubro||'')}</div></div></div>${n.descripcion?`<p class="mut sm">${esc(n.descripcion)}</p>`:''}<div class="btns"><button class="btn ghost sm" data-act="rejectBiz" data-v="${n.id}">Rechazar</button><button class="btn ok sm" style="flex:1" data-act="approve" data-v="${n.id}">Aprobar</button></div></div>`).join(''):`<div class="empty"><b>Nada por revisar</b>Las solicitudes nuevas aparecen aquí.</div>`;
   if(S.adminTab==='vecinos'){const f=S.ufilter.toLowerCase(),us=S.users.filter(u=>!f||(u.nombre+' '+u.apto+' '+(u.telefono||'')).toLowerCase().includes(f));
-    body=`<label for="uf" style="margin-top:0">Buscar por nombre, apartamento o teléfono</label><input id="uf" value="${esc(S.ufilter)}" placeholder="Ej. 8C" autocomplete="off">
+    body=`<label for="uf" style="margin-top:0">Buscar por nombre, apartamento o teléfono</label><input id="uf" value="${esc(S.ufilter)}" placeholder="Ej. 507" autocomplete="off">
     <p class="mut sm">${S.users.length} cuenta${S.users.length===1?'':'s'} en la torre.</p>
     ${us.map(u=>`<div class="user"><span class="plate">${esc(u.apto)}</span><div><b>${esc(u.nombre)}</b>${u.rol==='admin'?' <span class="tag ok">Admin</span>':''}${u.bloqueado?' <span class="tag alert">Pausado</span>':''}<div class="mut sm">Tel. ${esc(u.telefono||'sin dato')}, desde ${new Date(u.creado).toLocaleDateString('es-GT')}</div></div>${u.id===S.me.id?'<span class="mut sm">Tú</span>':`<button class="btn ghost sm" data-act="userForm" data-v="${u.id}">Opciones</button>`}</div>`).join('')||'<div class="empty">Nadie coincide con la búsqueda.</div>'}`}
   if(S.adminTab==='negocios')body=S.negocios.filter(n=>n.aprobado).map(n=>`<div class="user"><span class="plate">${esc(n.apto)}</span><div><b>${esc(n.nombre)}</b><div class="mut sm">${S.productos.filter(p=>p.negocio_id===n.id).length} productos, ${S.turnos.filter(t=>t.negocio_id===n.id).length} horarios</div></div><button class="sw ${n.activo?'on':''}" data-act="bizAct" data-v="${n.id}" aria-label="${esc(n.nombre)} activo"></button></div>`).join('')||'<div class="empty"><b>Sin negocios aprobados</b>Aprueba solicitudes para llenar el directorio.</div>';
@@ -619,12 +619,12 @@ function vModal(){
    <label for="tQ">Máximo de pedidos</label><input id="tQ" type="number" min="1" inputmode="numeric" value="${t.cupo??''}" placeholder="Déjalo vacío si no hay límite">
    <div class="btns">${m.id?`<button class="btn ghost sm" data-act="delTurno" data-v="${m.id}">Eliminar</button>`:''}<button class="btn" style="flex:1;width:auto" data-act="saveTurno">Guardar horario</button></div>`}
   if(m.t==='sell')h=`<h2>Quiero vender</h2><p class="mut">La administración revisa tu solicitud. Mientras, puedes ir armando tu menú.</p>${bizFields()}<div class="btns"><button class="btn" data-act="sendSell">Enviar solicitud</button></div>`;
-  if(m.t==='anuncio')h=`<h2>Publicar anuncio</h2><label>Imagen (horizontal, 1200 × 400)</label><div class="photo" id="phBox"><span>${ic('cam',28)}<br>Toca para elegir una imagen. Sin imagen, se muestra el texto sobre azul.</span><input type="file" accept="image/*" id="fFoto" aria-label="Elegir imagen"></div><label for="aT">Título</label><input id="aT" maxlength="40" placeholder="Pizzas del 11C, 2×1 los viernes"><label for="aX">Texto</label><input id="aX" maxlength="90" placeholder="Opcional"><label for="aN">Al tocarlo, abrir</label><select id="aN"><option value="">Nada</option>${S.negocios.filter(n=>n.aprobado).map(n=>`<option value="${n.id}">${esc(n.nombre)}, ${esc(n.apto)}</option>`).join('')}<option value="url">Un enlace web</option></select><label for="aU">Enlace web</label><input id="aU" type="url" placeholder="https://…" inputmode="url"><label for="aV">Mostrar durante</label><select id="aV"><option value="7">1 semana</option><option value="15">15 días</option><option value="30" selected>1 mes</option><option value="0">Hasta que lo quite</option></select><div class="btns"><button class="btn" data-act="saveAd">Publicar anuncio</button></div>`;
+  if(m.t==='anuncio')h=`<h2>Publicar anuncio</h2><label>Imagen (horizontal, 1200 × 400)</label><div class="photo" id="phBox"><span>${ic('cam',28)}<br>Toca para elegir una imagen. Sin imagen, se muestra el texto sobre azul.</span><input type="file" accept="image/*" id="fFoto" aria-label="Elegir imagen"></div><label for="aT">Título</label><input id="aT" maxlength="40" placeholder="Pizzas del 1104, 2×1 los viernes"><label for="aX">Texto</label><input id="aX" maxlength="90" placeholder="Opcional"><label for="aN">Al tocarlo, abrir</label><select id="aN"><option value="">Nada</option>${S.negocios.filter(n=>n.aprobado).map(n=>`<option value="${n.id}">${esc(n.nombre)}, ${esc(n.apto)}</option>`).join('')}<option value="url">Un enlace web</option></select><label for="aU">Enlace web</label><input id="aU" type="url" placeholder="https://…" inputmode="url"><label for="aV">Mostrar durante</label><select id="aV"><option value="7">1 semana</option><option value="15">15 días</option><option value="30" selected>1 mes</option><option value="0">Hasta que lo quite</option></select><div class="btns"><button class="btn" data-act="saveAd">Publicar anuncio</button></div>`;
   if(m.t==='promo'||m.t==='aviso')h=`<h2>${m.t==='promo'?'Publicar promo':'Publicar aviso'}</h2><label for="vT">Título</label><input id="vT" maxlength="50" placeholder="${m.t==='promo'?'2×1 en brownies hoy':'Corte de agua el jueves'}"><label for="vX">Detalle</label><input id="vX" maxlength="120" placeholder="Opcional"><label for="vV">Mostrar durante</label><select id="vV"><option value="1">1 día</option><option value="3">3 días</option><option value="7" selected>1 semana</option><option value="0">Hasta que lo quite</option></select><div class="btns"><button class="btn" data-act="saveAviso" data-v="${m.t}">${m.t==='promo'?'Publicar promo':'Publicar aviso'}</button></div>`;
-  if(m.t==='me')h=`<h2>Mis datos</h2><label for="mN">Nombre</label><input id="mN" value="${esc(S.me.nombre)}"><label for="mA">Apartamento</label><input id="mA" value="${esc(S.me.apto)}"><label for="mT">Teléfono (WhatsApp)</label><input id="mT" inputmode="numeric" value="${esc(S.me.telefono||'')}" placeholder="8 dígitos"><div class="btns"><button class="btn" data-act="saveMe">Guardar datos</button></div>`;
+  if(m.t==='me')h=`<h2>Mis datos</h2><label for="mN">Nombre</label><input id="mN" value="${esc(S.me.nombre)}"><label for="mA">Apartamento</label><input id="mA" value="${esc(S.me.apto)}" maxlength="4" inputmode="numeric"><label for="mT">Teléfono (WhatsApp)</label><input id="mT" inputmode="numeric" value="${esc(S.me.telefono||'')}" placeholder="8 dígitos"><div class="btns"><button class="btn" data-act="saveMe">Guardar datos</button></div>`;
   if(m.t==='com')h=`<h2>Tu comisión</h2><label for="cP">Porcentaje sobre las ventas</label><input id="cP" type="number" min="0" max="50" value="${ls.get('ba3com',5)}"><div class="btns"><button class="btn" data-act="saveCom">Guardar porcentaje</button></div>`;
   if(m.t==='user'){const u=S.users.find(x=>x.id===m.id);h=`<div class="row"><span class="plate lg">${esc(u.apto)}</span><h2 class="sp">${esc(u.nombre)}</h2></div>
-   <label for="uN">Nombre</label><input id="uN" value="${esc(u.nombre)}"><label for="uA">Apartamento</label><input id="uA" value="${esc(u.apto)}">
+   <label for="uN">Nombre</label><input id="uN" value="${esc(u.nombre)}"><label for="uA">Apartamento</label><input id="uA" value="${esc(u.apto)}" maxlength="4" inputmode="numeric">
    <div class="user" style="margin-top:10px"><span></span><div><b>Administrador</b><div class="mut sm">Puede aprobar negocios, publicar avisos y ver estas cuentas.</div></div><button class="sw ${u.rol==='admin'?'on':''}" data-act="uAdmin" aria-label="Administrador"></button></div>
    <div class="user"><span></span><div><b>Cuenta pausada</b><div class="mut sm">No podrá hacer pedidos hasta que la reactives.</div></div><button class="sw ${u.bloqueado?'on':''}" data-act="uBlock" aria-label="Cuenta pausada"></button></div>
    <div class="btns"><button class="btn" data-act="saveUser">Guardar cambios</button></div>`}
@@ -641,7 +641,7 @@ function nav(){
 function vCompletar(){
   return `<div class="auth page"><div class="board"><div class="sign">TORRE BATRES</div><div class="who"><h1>Un último paso</h1></div><p style="margin:8px 0 0;opacity:.9">Así tus vecinos saben a qué puerta llevar tu pedido.</p></div>
   <div class="box"><form id="profileForm"><label for="cN">Tu nombre</label><input id="cN" required autocomplete="name" value="${esc(S.me.nombre&&S.me.nombre!=='Vecino'?S.me.nombre:'')}" placeholder="Ana">
-  <label for="cA">Apartamento</label><input id="cA" required autocapitalize="characters" value="${esc(S.me.apto&&S.me.apto!=='?'?S.me.apto:'')}" placeholder="8C">
+  <label for="cA">Apartamento</label><input id="cA" required inputmode="numeric" maxlength="4" value="${esc(S.me.apto&&S.me.apto!=='?'?S.me.apto:'')}" placeholder="507">
   <label for="cT">Teléfono (WhatsApp)</label><input id="cT" required inputmode="numeric" autocomplete="tel" value="${esc(S.me.telefono||'')}" placeholder="8 dígitos">
   <div class="btns"><button class="btn" type="submit" ${S.busy?'disabled':''}>Guardar y entrar</button></div></form>
   <div class="btns"><button class="link" data-act="logout">Usar otra cuenta</button></div></div></div>`;
@@ -722,7 +722,7 @@ async function act(a,d,el){
   case 'saveTurno':{const b=myBiz(),hora=val('tH'),cupo=parseInt(val('tQ'))||null;if(!hora)return toast('Elige la hora de entrega');const row={hora,corte_min:Number(val('tC')),cupo};
     const r=S.modal.id?await sb.from('turnos').update(row).eq('id',S.modal.id):await sb.from('turnos').insert({...row,negocio_id:b.id});if(r.error)return err(r.error);S.modal=null;await reloadCatalog();toast('Horario guardado');break}
   case 'delTurno':{if(!el.dataset.sure){el.dataset.sure=1;el.textContent='¿Eliminar?';return}const {error}=await sb.from('turnos').delete().eq('id',d.v);if(error)return err(error);S.modal=null;await reloadCatalog();toast('Horario eliminado');break}
-  case 'sendSell':case 'saveBiz':{const nombre=val('fNom'),apto=val('fApto').toUpperCase();if(!nombre||!apto)return toast('Escribe el nombre y el apartamento');
+  case 'sendSell':case 'saveBiz':{const nombre=val('fNom'),apto=val('fApto').toUpperCase();if(!nombre||!apto)return toast('Escribe el nombre y el apartamento');if(!/^\d{3,4}$/.test(apto))return toast('El apartamento va en números, por ejemplo 507');
     el.disabled=true;try{const foto=await upload();const row={nombre,apto,rubro:val('fRub')||null,descripcion:val('fDesc')||null};if(foto)row.foto_url=foto;const b=myBiz();
       const r=a==='saveBiz'?await sb.from('negocios').update(row).eq('id',b.id):await sb.from('negocios').insert(row);if(r.error)throw r.error;S.modal=null;await reloadCatalog();
       if(a==='sendSell'){S.tab='negocio';S.bizTab='menu';toast('Solicitud enviada. Ya puedes armar tu menú')}else toast('Datos guardados')}catch(e){el.disabled=false;return err(e)}break}
@@ -741,7 +741,7 @@ async function act(a,d,el){
   case 'approve':{const {error}=await sb.from('negocios').update({aprobado:true}).eq('id',d.v);if(error)return err(error);await reloadCatalog();toast('Negocio aprobado');break}
   case 'rejectBiz':{if(!el.dataset.sure){el.dataset.sure=1;el.textContent='¿Rechazar?';return}const {error}=await sb.from('negocios').delete().eq('id',d.v);if(error)return err(error);await reloadCatalog();toast('Solicitud rechazada');break}
   case 'bizAct':{const n=neg(d.v);const {error}=await sb.from('negocios').update({activo:!n.activo}).eq('id',n.id);if(error)return err(error);n.activo=!n.activo;break}
-  case 'saveMe':{const nombre=val('mN'),apto=val('mA').toUpperCase(),telefono=val('mT').replace(/\D/g,'')||null;if(!nombre||!apto)return toast('Escribe tu nombre y apartamento');if(telefono&&telefono.length!==8)return toast('El teléfono debe tener 8 dígitos');const {error}=await sb.from('profiles').update({nombre,apto,telefono}).eq('id',S.me.id);if(error)return err(error);Object.assign(S.me,{nombre,apto,telefono});S.modal=null;toast('Datos guardados');break}
+  case 'saveMe':{const nombre=val('mN'),apto=val('mA').toUpperCase(),telefono=val('mT').replace(/\D/g,'')||null;if(!nombre||!apto)return toast('Escribe tu nombre y apartamento');if(!/^\d{3,4}$/.test(apto))return toast('El apartamento va en números, por ejemplo 507');if(telefono&&telefono.length!==8)return toast('El teléfono debe tener 8 dígitos');const {error}=await sb.from('profiles').update({nombre,apto,telefono}).eq('id',S.me.id);if(error)return err(error);Object.assign(S.me,{nombre,apto,telefono});S.modal=null;toast('Datos guardados');break}
   case 'saveCom':ls.set('ba3com',Math.max(0,Math.min(50,Number(val('cP'))||0)));S.modal=null;break;
   case 'notif':toast((await askNotif())?'Avisos activados en este dispositivo':'Tu dispositivo no dio permiso para avisos');return;
   case 'logout':await sb.auth.signOut();S.me=null;S.tab='inicio';S.view=null;if(chan)sb.removeChannel(chan);break;
@@ -780,7 +780,7 @@ sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){S.recovery=true;S.me
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='profileForm')return;e.preventDefault();
   const nombre=val('cN'),apto=val('cA').toUpperCase().replace(/\s/g,''),telefono=val('cT').replace(/\D/g,'');
-  if(!nombre)return toast('Escribe tu nombre');if(!/^\d{1,2}[A-Z]{1,2}$/.test(apto))return toast('Escribe tu apartamento, por ejemplo 8C');if(telefono.length!==8)return toast('Escribe tu teléfono de 8 dígitos');
+  if(!nombre)return toast('Escribe tu nombre');if(!/^\d{3,4}$/.test(apto))return toast('Escribe el número de tu apartamento, por ejemplo 507');if(telefono.length!==8)return toast('Escribe tu teléfono de 8 dígitos');
   S.busy=true;render();const {error}=await sb.from('profiles').update({nombre,apto,telefono}).eq('id',S.me.id);S.busy=false;
   if(error){render();return err(error)}Object.assign(S.me,{nombre,apto,telefono});$('app').innerHTML='<div class="spin"></div>';try{await loadAll()}catch(x){}render();realtime();toast('Bienvenido a BA3 Pide');
 });
