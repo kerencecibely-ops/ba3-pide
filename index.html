@@ -661,12 +661,17 @@ function render(){
   if(f){const e=$(f);if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}}
 }
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3000)}
-const err=e=>toast((e&&(e.message||e.error_description))||'No se pudo completar. Revisa tu conexión e inténtalo de nuevo.');
+const err=e=>{console.warn(e);toast((e&&(e.message||e.error_description||e.msg||(typeof e.error==='string'&&e.error)))||(navigator.onLine===false?'Sin internet. Revisa tu conexión e inténtalo de nuevo.':'No se pudo completar. Inténtalo de nuevo.'))};
 
 /* fotos */
 let pendingFile=null;
-async function resize(file){const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=URL.createObjectURL(file)});const s=Math.min(1,(S.modal?.t==='anuncio'?1400:1000)/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
-async function upload(){if(!pendingFile)return null;const blob=await resize(pendingFile),path=S.me.id+'/'+Date.now()+'.jpg';const {error}=await sb.storage.from('fotos').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;pendingFile=null;return sb.storage.from('fotos').getPublicUrl(path).data.publicUrl}
+async function resize(file){const max=S.modal?.t==='anuncio'?1400:1000;let src,w,h;
+  try{src=await createImageBitmap(file);w=src.width;h=src.height}catch(e){src=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error('foto'));i.src=URL.createObjectURL(file)});w=src.naturalWidth;h=src.naturalHeight}
+  const s=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));c.getContext('2d').drawImage(src,0,0,c.width,c.height);try{src.close?.()}catch(e){}
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));if(!b)throw new Error('foto');return b}
+async function upload(){if(!pendingFile)return null;const f=pendingFile;try{let blob;try{blob=await resize(f)}catch(e){if(f.size<6e6&&/^image\/(jpe?g|png|webp)$/.test(f.type))blob=f;else throw e}
+  const ext=blob.type==='image/png'?'png':blob.type==='image/webp'?'webp':'jpg',path=S.me.id+'/'+Date.now()+'.'+ext;const {error}=await sb.storage.from('fotos').upload(path,blob,{contentType:blob.type||'image/jpeg'});if(error)throw error;pendingFile=null;return sb.storage.from('fotos').getPublicUrl(path).data.publicUrl}
+  catch(e){console.warn('foto',e);pendingFile=null;setTimeout(()=>toast('La foto no se pudo subir. Lo demás sí se guardó; prueba con otra foto desde Editar.'),2600);return null}}
 const val=id=>($(id)?.value||'').trim();
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
