@@ -212,6 +212,7 @@ nav button.on::before{content:"";position:absolute;top:-5px;left:30%;right:30%;h
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+.bmark{display:flex;align-items:center;gap:14px}.bmark img{height:44px;width:auto;flex:none}.bmark.sm img{height:28px}.bmark.sm{gap:10px}
 /* espacio publicitario */
 .ads{position:relative;margin:0 0 16px}
 .adtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -416,16 +417,16 @@ const APP_SCHEME='com.si.ba3pide://login-callback';
 const needsProfile=m=>!m||!m.nombre||m.nombre==='Vecino'||!m.apto||m.apto==='?'||!/^\d{8}$/.test(m.telefono||'');
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 function vAuth(){
-  if(S.authTab==='nueva')return `<div class="auth page"><div class="board"><div class="sign">TORRE BATRES</div><div class="who"><h1>Elige una contraseña nueva</h1></div></div>
+  if(S.authTab==='nueva')return `<div class="auth page"><div class="board"><div class="bmark"><img src="logo-ba.png" alt="" width="58" height="44"><span class="sign">TORRE BATRES</span></div><div class="who"><h1>Elige una contraseña nueva</h1></div></div>
   <div class="box"><form id="newPassForm"><label for="nP">Contraseña nueva</label><input id="nP" type="password" autocomplete="new-password" required minlength="6" placeholder="Mínimo 6 caracteres">
   <div class="btns"><button class="btn" type="submit" ${S.busy?'disabled':''}>Guardar contraseña</button></div></form></div></div>`;
-  if(S.authTab==='olvido')return `<div class="auth page"><div class="board"><div class="sign">TORRE BATRES</div><div class="who"><h1>Recupera tu cuenta</h1></div></div>
+  if(S.authTab==='olvido')return `<div class="auth page"><div class="board"><div class="bmark"><img src="logo-ba.png" alt="" width="58" height="44"><span class="sign">TORRE BATRES</span></div><div class="who"><h1>Recupera tu cuenta</h1></div></div>
   <div class="box"><form id="forgotForm"><label for="fE">Tu correo</label><input id="fE" type="email" autocomplete="email" required placeholder="tucorreo@gmail.com" value="${esc(S.lastEmail||'')}">
   <p class="mut sm">Te enviamos un enlace para elegir una contraseña nueva.</p>
   <div class="btns"><button class="btn" type="submit" ${S.busy?'disabled':''}>Enviar enlace</button></div></form>
   <div class="btns"><button class="link" data-act="authTab" data-v="entrar">Volver a entrar</button></div></div></div>`;
   const r=S.authTab==='registro';
-  return `<div class="auth page"><div class="board"><div class="sign">TORRE BATRES</div><div class="who"><h1>Lo que venden tus vecinos, en tu puerta.</h1></div></div>
+  return `<div class="auth page"><div class="board"><div class="bmark"><img src="logo-ba.png" alt="" width="58" height="44"><span class="sign">TORRE BATRES</span></div><div class="who"><h1>Lo que venden tus vecinos, en tu puerta.</h1></div></div>
   <div class="box"><button class="btn gbtn" data-act="google" ${S.busy?'disabled':''}>${GICON}Continuar con Google</button>
   <div class="or"><span>o con tu correo</span></div>
   <div class="seg2"><button data-act="authTab" data-v="entrar" class="${r?'':'on'}">Entrar</button><button data-act="authTab" data-v="registro" class="${r?'on':''}">Crear cuenta</button></div>
@@ -441,7 +442,7 @@ function vAuth(){
 function nextLift(){let best=null;S.negocios.filter(n=>n.aprobado&&n.activo).forEach(n=>slotsOf(n.id).forEach(s=>{if(!best||s.mins<best.mins)best={...s,n}}));return best}
 function board(){
   const b=nextLift();
-  return `<div class="board"><div class="row"><span class="sign sp">TORRE BATRES</span><span class="plate">${esc(S.me.apto)}</span></div>
+  return `<div class="board"><div class="row"><span class="sp bmark sm"><img src="logo-ba.png" alt="" width="37" height="28"><span class="sign">TORRE BATRES</span></span><span class="plate">${esc(S.me.apto)}</span></div>
   <div class="who"><h1>Hola, ${esc(S.me.nombre)}</h1></div>
   ${b?`<div class="lift"><span class="t">${hhmm(b.d)}</span><b>Próxima entrega: ${esc(b.n.nombre)}</b><span>${diaLabel(b.d)}. Puedes pedir durante ${left(b.mins)} más.</span></div>`:''}</div>`;
 }
@@ -639,7 +640,7 @@ function nav(){
   return `<nav aria-label="Secciones">${it.map(([k,l,i,n])=>`<button data-act="tab" data-v="${k}" class="${S.tab===k&&!S.view?'on':''}" ${S.tab===k&&!S.view?'aria-current="page"':''}>${ic(i)}${l}${n?`<span class="badge">${n}</span>`:''}</button>`).join('')}</nav>`;
 }
 function vCompletar(){
-  return `<div class="auth page"><div class="board"><div class="sign">TORRE BATRES</div><div class="who"><h1>Un último paso</h1></div><p style="margin:8px 0 0;opacity:.9">Así tus vecinos saben a qué puerta llevar tu pedido.</p></div>
+  return `<div class="auth page"><div class="board"><div class="bmark"><img src="logo-ba.png" alt="" width="58" height="44"><span class="sign">TORRE BATRES</span></div><div class="who"><h1>Un último paso</h1></div><p style="margin:8px 0 0;opacity:.9">Así tus vecinos saben a qué puerta llevar tu pedido.</p></div>
   <div class="box"><form id="profileForm"><label for="cN">Tu nombre</label><input id="cN" required autocomplete="name" value="${esc(S.me.nombre&&S.me.nombre!=='Vecino'?S.me.nombre:'')}" placeholder="Ana">
   <label for="cA">Apartamento</label><input id="cA" required inputmode="numeric" maxlength="4" value="${esc(S.me.apto&&S.me.apto!=='?'?S.me.apto:'')}" placeholder="507">
   <label for="cT">Teléfono (WhatsApp)</label><input id="cT" required inputmode="numeric" autocomplete="tel" value="${esc(S.me.telefono||'')}" placeholder="8 dígitos">
